@@ -85,21 +85,6 @@ export async function startWhatsApp() {
     generateHighQualityLinkPreview: false,
   });
 
-  // === TAMBAHAN KODE PAIRING OTOMATIS ===
-  if (!sock.authState.creds.registered) {
-      const phoneNumber = '6283834379488';
-      setTimeout(async () => {
-          try {
-              const code = await sock.requestPairingCode(phoneNumber);
-              console.log('\n=========================================');
-              console.log('🔑 KODE PAIRING ANDA: ' + code);
-              console.log('=========================================\n');
-          } catch (error) {
-              console.log('Gagal mendapatkan kode pairing:', error);
-          }
-      }, 3000);
-  }
-  // ========================================
 
 
   // Connection update handler

@@ -107,13 +107,48 @@ npm run admin
 ```
 Buka di browser: `http://localhost:2020`
 
-### Langkah 11: Scan QR Code (dari Admin Panel)
+### Langkah 11: Hubungkan WhatsApp (pilih salah satu cara)
+
+**Cara A — Kode Pairing (disarankan di Termux, tanpa scan QR):**
+
+```bash
+npm run pair 6281234567890
+```
+
+atau simpan nomor dulu lewat `npm run config` (menu 8), lalu:
+
+```bash
+npm run pair
+```
+
+Kode pairing 8 karakter akan muncul di terminal. Segera masukkan di HP:
+WhatsApp > Setelan > Perangkat tertaut > Tautkan perangkat > Tautkan dengan nomor telepon > masukkan kode.
+
+**Cara B — Scan QR Code (dari Admin Panel):**
 
 1. Buka Dashboard di admin panel
 2. Klik **Connect WhatsApp**
 3. Scan QR Code dengan WhatsApp
 
-**Selesai!** Bot sudah jalan.
+**Selesai!** Bot sudah jalan. Setelah terhubung, jalankan bot dengan `npm start`.
+
+## Hubungkan WhatsApp lewat Kode Pairing (tanpa scan QR)
+
+Di Termux, scan QR susah karena HP yang sama dipakai untuk scan dan untuk bot. Pakai kode pairing saja:
+
+```bash
+# Langsung dengan nomor:
+npm run pair 6281234567890
+
+# Atau pakai nomor yang sudah disimpan (npm run config > menu 8):
+npm run pair
+```
+
+- Nomor WA bot diambil dari: argumen perintah > `config.whatsapp.pairingNumber` > ditanya di terminal.
+- Nomor harus digit, diawali 62, panjang 10-15 digit (`0812...` otomatis jadi `62812...`).
+- Sesi disimpan di `./data/whatsapp-session`, folder yang sama dipakai bot (`npm start`).
+- Kalau WhatsApp sudah terhubung, `npm run pair` tidak minta kode lagi.
+- Kalau koneksi gagal, pairing mencoba sekali lagi (maks 2x) lalu berhenti dengan pesan jelas.
 
 ---
 
@@ -136,6 +171,7 @@ Menu yang tersedia:
 | 5 | Edit template tag | `#order` `#komplain` `#info` `#promo` `#stok` (multi-baris, akhiri baris kosong/SELESAI) |
 | 6 | Kelola produk | Lihat, tambah, ubah harga/stok, hapus (konfirmasi YA) |
 | 7 | Tes koneksi Tokenobral | Cek API key + daftar model yang tersedia |
+| 8 | Atur nomor WA bot untuk pairing | Dipakai `npm run pair` (kode pairing) |
 | 0 | Keluar | |
 
 Yang diubah di sini langsung tersimpan ke `config.js` + `data/templates.json`

@@ -63,6 +63,8 @@ const state = {
   // di config.js ditulis lengkap 628...@s.whatsapp.net
   adminNumber: (config.bot?.adminNumber || '').replace('@s.whatsapp.net', '').replace(/\D/g, ''),
   sessionDir: config.whatsapp?.sessionDir || './data/whatsapp-session',
+  // Nomor WA bot untuk kode pairing (menu 8); kosong = ditanya saat pairing.
+  pairingNumber: (config.whatsapp?.pairingNumber || '').replace(/\D/g, ''),
   dbPath: config.database?.path || './data/toko_roti.db',
   welcome: '',
   offline: '',
@@ -132,7 +134,8 @@ export default {
 ${tokenobralBlock}
   // WhatsApp Settings
   whatsapp: {
-    sessionDir: ${s(state.sessionDir)}
+    sessionDir: ${s(state.sessionDir)},
+    pairingNumber: ${s(state.pairingNumber)} // Nomor WA bot untuk pairing (menu 8)
   },
 
   // Database
@@ -166,6 +169,7 @@ function syncSettings() {
   const settings = {
     adminNumber: state.adminNumber,
     botName: state.botName,
+    pairingNumber: state.pairingNumber,
     tokenobralBaseUrl: state.ai.baseUrl,
     tokenobralModel: state.ai.model,
     temperature: state.ai.temperature
@@ -367,6 +371,7 @@ async function menuLihatConfig() {
   console.log('\n========== CONFIG SAAT INI ==========');
   console.log(`Nama bot        : ${state.botName}`);
   console.log(`Nomor admin WA  : ${state.adminNumber} (${state.adminNumber}@s.whatsapp.net)`);
+  console.log(`Nomor pairing WA: ${state.pairingNumber || '(belum diisi — akan ditanya saat pairing)'}`);
   console.log(`Pesan sambutan  :\n${state.welcome}`);
   console.log(`Pesan offline   :\n${state.offline}`);
   console.log(`AI Tokenobral   : ${state.ai.enabled ? 'AKTIF' : 'MATI'}`);
@@ -649,6 +654,38 @@ async function menuTes() {
 }
 
 // ---------------------------------------------------------------------------
+// Menu 8 — Nomor WA bot untuk pairing
+// ---------------------------------------------------------------------------
+async function menuPairing() {
+  console.log('\n--- Atur Nomor WA Bot untuk Pairing ---');
+  console.log('Nomor ini dipakai `node pair.cjs` / `npm run pair` saat');
+  console.log('menghubungkan bot ke WhatsApp lewat kode pairing.');
+  console.log(`Nomor sekarang : ${state.pairingNumber || '(belum diisi)'}`);
+  const input = await ask('Nomor WA bot, diawali 62 ("-" = hapus, kosong = tidak berubah): ');
+  if (!input) {
+    console.log('Tidak diubah.');
+    return;
+  }
+  if (input === '-') {
+    state.pairingNumber = '';
+    saveAll();
+    console.log('✅ Nomor pairing dihapus. Pairing nanti akan menanyakannya lagi.');
+    return;
+  }
+  const valid = validAdminNumber(input);
+  if (!valid) {
+    console.log('❌ Nomor tidak valid. Harus hanya digit, diawali 62, panjang 10-15 digit.');
+    console.log('   Contoh: 6281234567890 (boleh juga ketik 081234567890, otomatis jadi 62...).');
+    return;
+  }
+  state.pairingNumber = valid;
+  saveAll();
+  console.log('✅ Tersimpan.');
+  console.log(`   Nomor pairing: ${state.pairingNumber}`);
+  console.log('   (config.js + data/settings.json sudah sinkron. Pairing: npm run pair)');
+}
+
+// ---------------------------------------------------------------------------
 // Menu utama
 // ---------------------------------------------------------------------------
 async function main() {
@@ -671,8 +708,9 @@ async function main() {
       console.log('  5. Edit template tag (#order/#komplain/#info/#promo/#stok)');
       console.log('  6. Kelola produk');
       console.log('  7. Tes koneksi Tokenobral');
+      console.log('  8. Atur nomor WA bot untuk pairing');
       console.log('  0. Keluar');
-      const choice = await ask('Pilih menu (0-7): ');
+      const choice = await ask('Pilih menu (0-8): ');
       try {
         if (choice === '0') break;
         else if (choice === '1') await menuLihatConfig();
@@ -682,7 +720,8 @@ async function main() {
         else if (choice === '5') await menuTemplateTag();
         else if (choice === '6') await menuProduk();
         else if (choice === '7') await menuTes();
-        else console.log('Pilihan tidak dikenal, ketik angka 0-7.');
+        else if (choice === '8') await menuPairing();
+        else console.log('Pilihan tidak dikenal, ketik angka 0-8.');
       } catch (e) {
         if (e instanceof EOFError) throw e;
         console.log(`❌ Terjadi kesalahan: ${e.message}`);

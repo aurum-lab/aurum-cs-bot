@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # Aurum CS Bot - Start Script
-# Menjalankan Bot (Ollama optional)
+# Menjalankan Bot (AI Tokenobral optional, tanpa install lokal)
 
 set -e
 
@@ -14,37 +14,12 @@ NC='\033[0m'
 echo -e "${GREEN}🍞 Starting Aurum CS Bot...${NC}"
 echo ""
 
-# Check if Ollama is installed
-if command -v ollama &> /dev/null; then
-    echo -e "${GREEN}✓ Ollama terinstall${NC}"
-    
-    # Check if Ollama is running
-    if ! pgrep -x "ollama" > /dev/null; then
-        echo -e "${YELLOW}Starting Ollama...${NC}"
-        ollama serve &
-        sleep 3
-        
-        if pgrep -x "ollama" > /dev/null; then
-            echo -e "${GREEN}Ollama running!${NC}"
-        else
-            echo -e "${YELLOW}Ollama gagal start, bot jalan tanpa AI${NC}"
-        fi
-    else
-        echo -e "${GREEN}Ollama sudah running${NC}"
-    fi
-    
-    # Check if model exists
-    if pgrep -x "ollama" > /dev/null; then
-        if ! ollama list | grep -q "qwen2.5:1.5b"; then
-            echo -e "${YELLOW}Model belum ada, downloading...${NC}"
-            echo -e "${YELLOW}Ini butuh waktu beberapa menit...${NC}"
-            ollama pull qwen2.5:1.5b || echo -e "${YELLOW}Gagal download model, bot jalan tanpa AI${NC}"
-        fi
-    fi
-else
-    echo -e "${YELLOW}⚠️  Ollama tidak terinstall${NC}"
-    echo -e "${YELLOW}Bot jalan tanpa AI (mode simple)${NC}"
-    echo -e "${YELLOW}Install Ollama (opsional): curl -fsSL https://ollama.com/install.sh | sh${NC}"
+# AI memakai Tokenobral (API online) — tidak ada yang perlu diinstall
+# atau dijalankan secara lokal. Kalau API key belum diisi di config.js,
+# bot jalan tanpa AI (mode simple).
+if grep -q "apiKey: ''" config.js 2>/dev/null || ! grep -q "tokenobral:" config.js 2>/dev/null; then
+    echo -e "${YELLOW}ℹ️  AI Tokenobral belum dikonfigurasi — bot jalan mode simple${NC}"
+    echo -e "${YELLOW}   Aktifkan AI: beli API key di https://tokenobral.my.id lalu jalankan 'npm run config'${NC}"
 fi
 
 echo ""

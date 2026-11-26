@@ -7,7 +7,7 @@ import makeWASocket, {
 import { Boom } from '@hapi/boom';
 import qrcode from 'qrcode';
 import config from './config.js';
-import { chatWithAI, checkOllamaConnection } from './ai.js';
+import { chatWithAI, checkTokenobralConnection } from './ai.js';
 import {
   getAllProducts,
   getProductById,
@@ -37,7 +37,7 @@ export function getWAStatus() {
     status: connectionStatus,
     qr: qrCode,
     phone: phoneNumber,
-    ollama: null // Will be updated when checked
+    tokenobral: null // Will be updated when checked
   };
 }
 
@@ -140,9 +140,9 @@ export async function startWhatsApp() {
       waEvents.emit('qr', null);
       console.log('✅ WhatsApp Bot Ready!');
       
-      // Check Ollama
-      const ollamaStatus = await checkOllamaConnection();
-      waEvents.emit('ollama', ollamaStatus);
+      // Check Tokenobral
+      const tokenobralStatus = await checkTokenobralConnection();
+      waEvents.emit('tokenobral', tokenobralStatus);
     }
   });
 

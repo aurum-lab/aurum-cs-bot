@@ -66,10 +66,10 @@
             </button>
           </div>
           
-          <!-- Ollama Status -->
-          <div class="ollama-status" id="ollamaStatus">
-            <span>AI (Ollama): </span>
-            <span id="ollamaStatusText">Checking...</span>
+          <!-- Tokenobral AI Status -->
+          <div class="tokenobral-status" id="tokenobralStatus">
+            <span>AI (Tokenobral): </span>
+            <span id="tokenobralStatusText">Checking...</span>
           </div>
         </div>
       </div>
@@ -171,8 +171,8 @@
           updateStatus(data.data.status || data.data);
         } else if (data.type === 'qr') {
           updateQR(data.data);
-        } else if (data.type === 'ollama') {
-          updateOllamaStatus(data.data);
+        } else if (data.type === 'tokenobral') {
+          updateTokenobralStatus(data.data);
         } else if (data.type === 'message') {
           addRecentMessage(data.data);
         }
@@ -236,8 +236,8 @@
       }
     }
 
-    function updateOllamaStatus(status) {
-      const text = document.getElementById('ollamaStatusText');
+    function updateTokenobralStatus(status) {
+      const text = document.getElementById('tokenobralStatusText');
       if (status.connected) {
         text.innerHTML = '<span class="success">✅ Connected</span> - Models: ' + status.models.join(', ');
       } else {

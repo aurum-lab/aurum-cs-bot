@@ -9,16 +9,16 @@ import qrcode from 'qrcode-terminal';
 import config from './config.js';
 
 // AI module - optional
-let chatWithAI, checkOllamaConnection;
+let chatWithAI, checkTokenobralConnection;
 try {
   const aiModule = await import('./ai.js');
   chatWithAI = aiModule.chatWithAI;
-  checkOllamaConnection = aiModule.checkOllamaConnection;
+  checkTokenobralConnection = aiModule.checkTokenobralConnection;
 } catch (error) {
   console.warn('⚠️  AI module tidak bisa dimuat:', error.message);
   // Fallback functions
   chatWithAI = async (msg) => 'Maaf, AI tidak tersedia. Ketik *menu* untuk lihat daftar produk.';
-  checkOllamaConnection = async () => ({ configured: false, connected: false });
+  checkTokenobralConnection = async () => ({ configured: false, connected: false });
 }
 import {
   getAllProducts,
@@ -142,18 +142,18 @@ async function startBot() {
     } else if (connection === 'open') {
       console.log('✅ WhatsApp Bot Ready!');
 
-      // Check Ollama (optional)
-      checkOllamaConnection().then(status => {
+      // Check Tokenobral (optional)
+      checkTokenobralConnection().then(status => {
         if (status.configured === false) {
           console.log('ℹ️  Mode: Simple (tanpa AI)');
           console.log('💡 Bot tetap jalan dengan response sederhana');
         } else if (status.connected) {
-          console.log(`✅ Ollama Connected - Models: ${status.models.join(', ')}`);
+          console.log(`✅ Tokenobral Connected - Models: ${status.models.join(', ')}`);
           if (status.modelReady === false) {
             console.log(`⚠️  ${status.message}`);
           }
         } else {
-          console.log('⚠️  Ollama tidak tersedia, menggunakan mode simple');
+          console.log('⚠️  Tokenobral tidak tersedia, menggunakan mode simple');
         }
       });
     }

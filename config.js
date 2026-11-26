@@ -1,10 +1,17 @@
 // Configuration
+// Bot membaca file ini saat start. Restart bot setelah mengubah config.
+// Cara termudah mengubah config: jalankan `npm run config` (tanpa browser,
+// tanpa localhost). Jangan commit API key asli ke GitHub.
+
 export default {
-  // Ollama Settings (OPTIONAL - bot works without AI)
-  // Uncomment and configure if you have Ollama installed
-  // ollama: {
-  //   url: 'http://127.0.0.1:11434',
-  //   model: 'qwen2.5:1.5b',
+  // Tokenobral AI Settings (OPTIONAL - bot tetap jalan tanpa AI)
+  // Aktifkan lewat `npm run config` > menu "Atur AI Tokenobral".
+  // Beli API key di https://tokenobral.my.id, lalu isi apiKey + model
+  // sesuai paket yang dibeli. Model dikosongkan = AI tidak aktif.
+  // tokenobral: {
+  //   apiKey: '',
+  //   baseUrl: 'https://api.tokenobral.my.id/v1',
+  //   model: '',
   //   temperature: 0.7,
   //   maxTokens: 2048
   // },

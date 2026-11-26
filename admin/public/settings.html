@@ -46,20 +46,21 @@
 
       <div class="card">
         <div class="card-header">
-          <h3>Ollama / AI</h3>
+          <h3>AI Tokenobral</h3>
         </div>
         <div class="form-group">
-          <label>URL Ollama</label>
-          <input type="text" id="settingOllamaUrl" placeholder="http://localhost:11434">
+          <label>Base URL Tokenobral</label>
+          <input type="text" id="settingTokenobralBaseUrl" placeholder="https://api.tokenobral.my.id/v1">
         </div>
         <div class="form-group">
           <label>Model</label>
-          <input type="text" id="settingOllamaModel" placeholder="aurum-brain">
+          <input type="text" id="settingTokenobralModel" placeholder="(isi model sesuai paket API key)">
         </div>
         <div class="form-group">
           <label>Temperature (0-2)</label>
           <input type="number" id="settingTemperature" min="0" max="2" step="0.1" value="0.7">
         </div>
+        <p class="text-muted">API key Tokenobral diatur lewat <code>npm run config</code> di Termux (tidak disimpan di sini).</p>
         <button class="btn btn-primary" onclick="saveSettings()">Simpan</button>
       </div>
 
@@ -98,8 +99,8 @@
         const s = await res.json();
         document.getElementById('settingAdminNumber').value = s.adminNumber || '';
         document.getElementById('settingBotName').value = s.botName || '';
-        document.getElementById('settingOllamaUrl').value = s.ollamaUrl || '';
-        document.getElementById('settingOllamaModel').value = s.ollamaModel || '';
+        document.getElementById('settingTokenobralBaseUrl').value = s.tokenobralBaseUrl || '';
+        document.getElementById('settingTokenobralModel').value = s.tokenobralModel || '';
         document.getElementById('settingTemperature').value = s.temperature || 0.7;
       } catch (error) {
         console.error('Error:', error);
@@ -110,8 +111,8 @@
       const settings = {
         adminNumber: document.getElementById('settingAdminNumber').value,
         botName: document.getElementById('settingBotName').value,
-        ollamaUrl: document.getElementById('settingOllamaUrl').value,
-        ollamaModel: document.getElementById('settingOllamaModel').value,
+        tokenobralBaseUrl: document.getElementById('settingTokenobralBaseUrl').value,
+        tokenobralModel: document.getElementById('settingTokenobralModel').value,
         temperature: parseFloat(document.getElementById('settingTemperature').value)
       };
       

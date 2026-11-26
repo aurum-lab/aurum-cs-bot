@@ -9,6 +9,7 @@
     "start:bot": "node index.js",
     "admin": "node admin/server.js",
     "setup": "node setup.js",
+    "config": "node config-cli.js",
     "install:termux": "bash install.sh",
     "backup": "bash backup.sh",
     "backup:custom": "bash backup.sh",

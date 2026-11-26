@@ -18,14 +18,14 @@ Bot WhatsApp yang otomatis membalas pesan pelanggan dengan:
 - ✅ Admin Panel (akses dari HP & PC)
 - ✅ Backup & Restore data
 - ✅ Support Termux/Android
-- ✅ **Ollama/AI bersifat OPTIONAL** - Bot tetap jalan tanpa AI
+- ✅ **AI Tokenobral bersifat OPTIONAL** - Bot tetap jalan tanpa AI
 
 ## Tech Stack
 
 - WhatsApp: Baileys
 - Database: SQLite
 - Admin Panel: Express.js
-- AI (opsional): Ollama + Qwen2.5
+- AI (opsional): Tokenobral (API OpenAI-compatible, tanpa install lokal)
 
 ---
 
@@ -92,12 +92,19 @@ npm install
 npm run setup
 ```
 
-### Langkah 10: Jalankan Admin Panel
+### Langkah 10: Setting Config (pilih salah satu)
 
+**Cara baru (disarankan, tanpa browser):**
+```bash
+npm run config
+```
+Menu interaktif di Termux: ubah nama bot, nomor admin, pesan sambutan,
+template tag, produk, dan AI Tokenobral. Tanpa localhost, tanpa browser.
+
+**Cara lama (opsional):** jalankan Admin Panel:
 ```bash
 npm run admin
 ```
-
 Buka di browser: `http://localhost:2020`
 
 ### Langkah 11: Scan QR Code (dari Admin Panel)
@@ -107,6 +114,34 @@ Buka di browser: `http://localhost:2020`
 3. Scan QR Code dengan WhatsApp
 
 **Selesai!** Bot sudah jalan.
+
+---
+
+## Setting Config lewat Termux (tanpa localhost)
+
+Tidak perlu buka browser atau Admin Panel. Jalankan:
+
+```bash
+npm run config
+```
+
+Menu yang tersedia:
+
+| No | Menu | Keterangan |
+|----|------|------------|
+| 1 | Lihat config saat ini | Nama bot, nomor admin, pesan sambutan/offline, status AI Tokenobral, jumlah produk |
+| 2 | Ubah nama bot + nomor admin WA | Nomor harus digit, diawali 62, panjang 10-15 digit |
+| 3 | Ubah pesan sambutan & pesan offline | Disimpan ke `data/templates.json` (yang dibaca bot) |
+| 4 | Atur AI Tokenobral | Isi API key, base URL, model, temperature, aktif/matikan AI, tes koneksi |
+| 5 | Edit template tag | `#order` `#komplain` `#info` `#promo` `#stok` (multi-baris, akhiri baris kosong/SELESAI) |
+| 6 | Kelola produk | Lihat, tambah, ubah harga/stok, hapus (konfirmasi YA) |
+| 7 | Tes koneksi Tokenobral | Cek API key + daftar model yang tersedia |
+| 0 | Keluar | |
+
+Yang diubah di sini langsung tersimpan ke `config.js` + `data/templates.json`
++ `data/settings.json` sekaligus, jadi ketiganya selalu sinkron.
+**Restart bot (`npm start`) agar perubahan berlaku.**
+Admin Panel di `http://localhost:2020` sekarang opsional.
 
 ---
 
@@ -122,40 +157,40 @@ npm start
 
 ---
 
-## Install AI (Opsional)
+## Aktifkan AI (Tokenobral)
 
-Bot tetap jalan tanpa AI. Jika ingin fitur AI (chat lebih pintar):
+Bot tetap jalan tanpa AI (mode simple). AI memakai Tokenobral — API online,
+tidak ada yang perlu diinstall di HP/Termux.
 
-### 1. Install Ollama
+### 1. Beli API key
+
+Buka https://tokenobral.my.id, beli paket API key (mulai Rp 4.000/hari),
+dan salin API key-nya.
+
+### 2. Isi API key + model lewat Termux
 
 ```bash
-curl -fsSL https://ollama.com/install.sh | sh
+npm run config
 ```
 
-### 2. Download Model
+Pilih menu **4. Atur AI Tokenobral**, lalu:
+- **Isi/ubah API key** — ketikan disembunyikan (tampil `*`), key lengkap
+  tidak pernah dicetak ke layar/log.
+- **Ubah model** — isi nama model sesuai paket API key yang dibeli
+  (lihat daftar model di tokenobral.my.id; kalau API key sudah diisi,
+  CLI bisa menampilkan daftar model dari server). Model dikosongkan
+  berarti AI tidak aktif — tidak ada nama model default yang ditebak.
+- **Aktifkan AI**, lalu **Tes koneksi Tokenobral** untuk memastikan
+  key dan model benar.
 
-```bash
-ollama pull qwen2.5:1.5b
-```
-
-### 3. Aktifkan di Config
-
-Edit `config.js`, uncomment bagian ollama:
-
-```javascript
-ollama: {
-  url: 'http://127.0.0.1:11434',
-  model: 'qwen2.5:1.5b',
-  temperature: 0.7,
-  maxTokens: 2048
-},
-```
-
-### 4. Restart Bot
+### 3. Restart Bot
 
 ```bash
 npm start
 ```
+
+> ⚠️ API key hanya disimpan di `config.js`. Jangan commit file itu
+> berisi key asli ke GitHub.
 
 ---
 
@@ -225,14 +260,15 @@ npm run restore backup-file.tar.gz
 
 | Command | Fungsi |
 |---------|--------|
-| `npm run admin` | Jalankan Admin Panel (rekomendasi) |
+| `npm run admin` | Jalankan Admin Panel (opsional) |
+| `npm run config` | Setting config lewat Termux (rekomendasi) |
 | `npm start` | Jalankan bot tanpa admin panel |
 | `npm run setup` | Setup database |
 | `npm run backup` | Backup data |
 | `npm run restore` | Restore data |
 | `bash install.sh` | Install dari awal |
 
-> 💡 **Disarankan pakai `npm run admin`** karena bisa kelola bot dari browser.
+> 💡 **Disarankan pakai `npm run config`** karena bisa kelola bot langsung dari Termux tanpa browser/localhost.
 
 ---
 
@@ -272,8 +308,10 @@ npm install
 npm start
 ```
 
-**Ollama tidak terinstall?**
-Tidak masalah! Bot tetap jalan tanpa AI. Lihat bagian "Install AI (Opsional)" jika ingin menambahkan fitur AI.
+**AI Tokenobral error / tidak terhubung?**
+Tidak masalah! Bot tetap jalan tanpa AI (mode simple). Cek API key dan
+model lewat `npm run config` > menu 7 (Tes koneksi Tokenobral).
+Lihat bagian "Aktifkan AI (Tokenobral)" jika ingin menambahkan fitur AI.
 
 ---
 

@@ -122,8 +122,8 @@ app.get('/api/whatsapp/events', (req, res) => {
     res.write(`data: ${JSON.stringify({ type: 'qr', data: qr })}\n\n`);
   };
   
-  const onOllama = (status) => {
-    res.write(`data: ${JSON.stringify({ type: 'ollama', data: status })}\n\n`);
+  const onTokenobral = (status) => {
+    res.write(`data: ${JSON.stringify({ type: 'tokenobral', data: status })}\n\n`);
   };
   
   const onMessage = (msg) => {
@@ -132,14 +132,14 @@ app.get('/api/whatsapp/events', (req, res) => {
   
   waEvents.on('status', onStatus);
   waEvents.on('qr', onQR);
-  waEvents.on('ollama', onOllama);
+  waEvents.on('tokenobral', onTokenobral);
   waEvents.on('message', onMessage);
   
   // Cleanup on disconnect
   req.on('close', () => {
     waEvents.off('status', onStatus);
     waEvents.off('qr', onQR);
-    waEvents.off('ollama', onOllama);
+    waEvents.off('tokenobral', onTokenobral);
     waEvents.off('message', onMessage);
   });
 });

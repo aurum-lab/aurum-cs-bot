@@ -10,11 +10,13 @@ const router = Router();
 const SETTINGS_FILE = join(__dirname, '../../data/settings.json');
 
 // Default settings
+// Catatan: API key Tokenobral TIDAK disimpan di sini — hanya di config.js
+// (diatur lewat `npm run config`). File ini hanya mirror baseUrl/model.
 const defaultSettings = {
   adminNumber: '6281234567890',
   botName: 'RotiBot',
-  ollamaUrl: 'http://localhost:11434',
-  ollamaModel: 'aurum-brain',
+  tokenobralBaseUrl: 'https://api.tokenobral.my.id/v1',
+  tokenobralModel: '',
   temperature: 0.7
 };
 

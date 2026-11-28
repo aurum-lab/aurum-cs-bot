@@ -176,7 +176,12 @@ export async function chatWithAI(message, conversationHistory = []) {
       throw new Error(`Tokenobral API error: ${response.status} - ${errorText}`);
     }
 
-    const data = await response.json();
+    // Tokenobral menempelkan data: [DONE] tepat di belakang JSON, jadi response.json() selalu gagal. Ambil objek JSON pertamanya saja.
+    const rawText = await response.text();
+    const DQ = String.fromCharCode(34); const BS = String.fromCharCode(92);
+    const start = rawText.indexOf("{"); let depth = 0; let inStr = false; let esc = false; let end = -1;
+    for (let i = start; i < rawText.length; i++) { const ch = rawText[i]; if (inStr) { if (esc) esc = false; else if (ch === BS) esc = true; else if (ch === DQ) inStr = false; continue; } if (ch === DQ) inStr = true; else if (ch === "{") depth++; else if (ch === "}") { depth--; if (depth === 0) { end = i; break; } } }
+    const data = JSON.parse(end >= 0 ? rawText.slice(start, end + 1) : rawText);
     const reply = data.choices?.[0]?.message?.content;
 
     if (!reply) {
